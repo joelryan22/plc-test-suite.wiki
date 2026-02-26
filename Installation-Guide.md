@@ -72,7 +72,7 @@ Choose the method that best fits your situation:
 3. **Install PLC Test Suite**
    
    ```bash
-   pip install git+https://github.com/yourusername/plc-test-suite.git
+   pip install git+https://github.com/joelryan22/plc-test-suite.git
    ```
    
    This installs the package and all dependencies automatically.
@@ -109,7 +109,7 @@ Choose the method that best fits your situation:
    
    ```bash
    cd ~/Documents  # Or wherever you keep projects
-   git clone https://github.com/yourusername/plc-test-suite.git
+   git clone https://github.com/joelryan22/plc-test-suite.git
    cd plc-test-suite
    ```
 
@@ -164,7 +164,7 @@ Choose the method that best fits your situation:
 ### If Installed from GitHub (Method 1)
 
 ```bash
-pip install --upgrade git+https://github.com/yourusername/plc-test-suite.git
+pip install --upgrade git+https://github.com/joelryan22/plc-test-suite.git
 ```
 
 ### If Using Local Development (Method 2)
@@ -261,7 +261,7 @@ pip install PyQt6 pycomm3
 4. **Reinstall:**
    ```bash
    pip uninstall plc-test-suite
-   pip install git+https://github.com/yourusername/plc-test-suite.git
+   pip install git+https://github.com/joelryan22/plc-test-suite.git
    ```
 
 ### PyQt6 GUI issues on Linux
