@@ -49,7 +49,9 @@ python -m plc_test_suite.main
 2. **Enter your PLC IP address**
    - Example: `192.168.1.10`
    - Or whatever your PLC's IP is
-
+4. [Optional] Enter PLC Heartbeat Tag to Track Connection in Controller
+   - Example: `plcts_heartbeat`
+   - This tag can be used to reset simulation bits if connection fails
 3. **Click "Connect"**
 
 **Success indicators:**
@@ -518,6 +520,10 @@ Try adding:
 - Save modules after changes
 - Commit to Git if using version control
 - Back up important test scenarios
+
+**Monitor Heartbeat from PLC:**
+- Monitor your heartbeat tag in the PLC and reset values if connection fails
+- This avoids writing a `true` value to a tag during simulation and it not returning to false if the controller is taken offline
 
 ## Getting Help
 
