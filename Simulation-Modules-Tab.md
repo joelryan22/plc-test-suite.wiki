@@ -441,6 +441,59 @@ logged, and the UI returns to **Stopped (by script)** — exactly like clicking 
 mid-script — any code after the `stop()` call in that same pass still runs, so the
 final output values are written cleanly.
 
+### Built-in Helpers
+
+#### ProcessModel — simulate a loop for a PLC PIDE
+
+`ProcessModel` is a ready-made *plant* model for closing a control loop with a real PLC
+**PIDE** instruction. You feed it the controller output (**CV**) and it returns a process
+value (**PV**) that lags toward an operating point with a little noise. Write that PV back
+to the PLC and the PIDE drives PV to its setpoint (**SP**) on its own — so you're genuinely
+exercising the real instruction, not faking the response.
+
+It's available in scripts automatically (no import needed).
+
+**Setup:**
+- **Input tag** → the PIDE's CV (e.g. `PID_Flow.CV`, alias `cv`)
+- **Output tag** → the PIDE's simulated PV (e.g. `FT_Flow.inp_sim`, alias `pv`)
+- **Setpoint** → a user input or input tag (alias `sp`)
+
+**Init script:**
+```python
+# Build the plant once. tau = response speed, noise = how "alive" PV looks.
+loop = ProcessModel(sp=sp, pv_min=0, pv_max=200, tau=8, noise=0.4)
+```
+
+**Loop script:**
+```python
+pv = loop.update(cv)      # cv comes from the PIDE; pv goes back to the PLC
+
+if disturb:               # e.g. a momentary user input
+    loop.bump(1.2)        # shift the gain -> PV moves -> the PIDE re-hunts
+```
+
+**Constructor options:**
+
+| Argument | Meaning | Default |
+|----------|---------|---------|
+| `sp` | Setpoint (PV units) — calibrates the gain and starting PV | required |
+| `cv_min` / `cv_max` | Controller-output range | `0` / `100` |
+| `pv_min` / `pv_max` | Process-value engineering range | `0` / `100` |
+| `tau` | First-order time constant (larger = slower/smoother) | `5.0` |
+| `noise` | Random noise amplitude added to PV | `0.5` |
+| `gain` | CV→PV gain; auto-calibrated if omitted | `None` |
+| `reverse` | `True` for reverse-acting (PV falls as CV rises) | `False` |
+| `pv0` | Starting PV | `sp` |
+
+**Methods:**
+- `update(cv, dt=1.0)` — advance one step; returns the new PV
+- `bump(factor=1.2)` — scale the CV→PV gain so the loop settles at a new point (use for
+  disturbance/response testing)
+- `set_gain(gain)` — set the gain directly
+
+> **Tip:** if the loop oscillates, increase `tau` (slower plant) or detune the PIDE. The
+> gain auto-calibrates so the loop starts holding SP with CV near mid-range.
+
 ### Common Patterns
 
 **Process Lag:**
