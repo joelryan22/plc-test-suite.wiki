@@ -52,7 +52,9 @@ Use Simulation Modules to:
 **Run Controls:**
 - ▶ **Start Module**: Begin execution
 - ⏹ **Stop Module**: End execution
-- Status indicator (Running/Stopped)
+- ☐ **Run all modules**: when checked, Start runs *every* module in the list at once;
+  when unchecked, only the selected module runs
+- Status indicator (Running / Running (N) / Stopped)
 
 **Execution Log:**
 - Shows script output and errors
@@ -238,15 +240,32 @@ elif tank_level < 0:
 
 ## Running a Module
 
+### Run all vs. run selected
+
+The **Run all modules** checkbox decides what **Start** runs:
+
+- **Unchecked (default):** only the currently selected module runs — the classic behavior.
+- **Checked:** every module in the list starts at once, each in its own engine. The status
+  shows `Running (N)`.
+
+When several modules run together:
+- **Stop** stops them all; a script `stop()` ends only its own module and the rest keep
+  running until the last finishes.
+- On the [Trend Tab](Trend-Tab), channels are prefixed with the module name
+  (`ModuleName: alias`) so identically-named aliases from different modules stay distinct.
+- **User inputs:** the *selected* module's live controls remain interactive; the other
+  running modules use each user input's saved default value. (Don't switch the selected
+  module mid-run if you rely on live control.)
+
 ### Starting
 
 1. **Ensure PLC is connected** (green status indicator)
-2. Select module from list
+2. Select module from list (or tick **Run all modules**)
 3. Click **▶ Start Module**
 
 **What happens:**
-1. Both scripts are syntax-checked — if either has a syntax error, start is
-   blocked with a message naming the script and line (nothing is written to the PLC)
+1. Every module to be started is syntax-checked — if any has a syntax error, start is
+   blocked with a message naming the module/script and line (nothing is written to the PLC)
 2. All simulation tags written `True`
 3. Init script executes once
 4. Loop begins running at interval

@@ -37,6 +37,11 @@ Every alias defined in the running module is available:
 
 Only numeric values are plotted; booleans are shown as 0 or 1.
 
+When you use **Run all modules** (see [Simulation Modules Tab](Simulation-Modules-Tab#run-all-vs-run-selected))
+and more than one module runs, channels are prefixed with the module name
+(`ModuleName: alias`) so identically-named aliases from different modules stay separate. A
+single running module keeps bare alias names.
+
 ## Using the Trend Tab
 
 ### 1. Choose channels
