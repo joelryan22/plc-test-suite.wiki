@@ -248,6 +248,10 @@ The **Run all modules** checkbox decides what **Start** runs:
 - **Checked:** every module in the list starts at once, each in its own engine. The status
   shows `Running (N)`.
 
+The **PLC connection box** at the top of the window shows an **Active Simulation**
+indicator — the running module's name, "All Modules", or "None" — so you can tell what's
+running (and which tags the [Trend Tab](Trend-Tab) is recording) from any tab.
+
 When several modules run together:
 - **Stop** stops them all; a script `stop()` ends only its own module and the rest keep
   running until the last finishes.
