@@ -635,4 +635,4 @@ See these example pages:
 
 ---
 
-**Next:** [Tag Browser Tab](Tag-Browser-Tab) | **Previous:** [Quick Write Tab](Quick-Write-Tab)
+**Next:** [Trend Tab](Trend-Tab) | **Previous:** [Quick Write Tab](Quick-Write-Tab)

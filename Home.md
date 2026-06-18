@@ -10,6 +10,7 @@ Welcome to the PLC Test Suite documentation!
 - [Tag Monitor Tab](Tag-Monitor-Tab)
 - [Quick Write Tab](Quick-Write-Tab)
 - [Simulation Modules Tab](Simulation-Modules-Tab)
+- [Trend Tab](Trend-Tab)
 - [Tag Browser Tab](Tag-Browser-Tab)
 
 ## Examples (Incomplete)
