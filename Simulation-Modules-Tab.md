@@ -22,6 +22,9 @@ Use Simulation Modules to:
 - **💾 Save Module**: Save to `.simmod` file
 - **📂 Load Module**: Load from file
 - **🗑 Delete Module**: Remove module from list
+- **Included Libraries**: Reference list (bottom) showing the Python modules
+  packaged with the app and available to your scripts — currently `math`, `time`,
+  and `random`
 
 ### Right Panel: Module Editor
 
@@ -55,6 +58,32 @@ Use Simulation Modules to:
 - Shows script output and errors
 - Collapsible to save space
 - Clear Log button
+
+## Script Editor
+
+The Init and Loop script tabs use a code editor (powered by QScintilla) that brings
+IDE-style assistance to writing simulation logic:
+
+- **Syntax highlighting** — keywords, strings, numbers, and comments are colored
+- **Line numbers** — a gutter on the left, so error messages map straight to a line
+- **Auto-indent & brace matching** — new lines keep their indent; matching
+  `()`/`[]`/`{}` are highlighted
+- **Bracket/quote auto-close** — typing `(`, `[`, `{`, `"`, or `'` inserts the closing
+  character automatically
+- **Autocomplete** — press as you type (or `Ctrl+Space`) to complete:
+  - your **input / output / user-input aliases** (kept up to date as you add or remove them)
+  - Python keywords and common builtins
+  - the packaged modules and their members (e.g. `math.sqrt`, `random.uniform`)
+  - the `stop()` / `stop_simulation()` functions
+- **Hover help** — pause the mouse over a name (e.g. `math.sqrt`) to see its
+  signature and docstring (powered by Jedi)
+- **Syntax checking** — mistakes are flagged with a red marker and an inline message
+  in the gutter *as you type*. Starting a module also runs a final syntax check first
+  (see below), so a broken script never reaches the PLC
+
+> **Note:** The live check is *syntax-only*. It will not flag an alias as "undefined,"
+> because aliases are injected when the module runs, not while you edit. Logic/runtime
+> errors are still reported in the Execution Log (with a line number) when they occur.
 
 ## Creating a Module
 
@@ -156,7 +185,8 @@ filling = False
 current_setpoint = setpoint
 ```
 
-**Syntax highlighting helps catch errors.**
+**The editor autocompletes your aliases and flags syntax errors as you type —
+see [Script Editor](#script-editor).**
 
 ### Step 7: Write Loop Script
 
@@ -193,7 +223,10 @@ elif tank_level < 0:
 - All output tag aliases (read-write values)
 - All user input aliases (read-only values)
 - Standard Python: `import`, `if`, `for`, functions, etc.
-- Math: `import random`, `import math`
+- `math`, `time`, and `random` are **pre-loaded** — use them directly (e.g.
+  `random.uniform(-1, 1)`) with no `import` needed (an explicit `import` still works)
+- `stop("reason")` — end the simulation gracefully from the script (see
+  [Stopping from a Script](#stopping-from-a-script))
 - Variables persist between loop iterations
 
 ### Step 8: Save Module
@@ -212,10 +245,12 @@ elif tank_level < 0:
 3. Click **▶ Start Module**
 
 **What happens:**
-1. All simulation tags written `True`
-2. Init script executes once
-3. Loop begins running at interval
-4. User inputs become active
+1. Both scripts are syntax-checked — if either has a syntax error, start is
+   blocked with a message naming the script and line (nothing is written to the PLC)
+2. All simulation tags written `True`
+3. Init script executes once
+4. Loop begins running at interval
+5. User inputs become active
 
 ### While Running
 
@@ -237,9 +272,13 @@ elif tank_level < 0:
 
 ### Stopping
 
-1. Click **⏹ Stop Module**
+There are two ways a running module stops:
 
-**What happens:**
+- **Manually** — click **⏹ Stop Module**
+- **From the script** — call `stop("reason")` in the Init or Loop script (see
+  [Stopping from a Script](#stopping-from-a-script))
+
+**What happens (either way):**
 1. Loop stops executing
 2. All simulation tags written `False`
 3. PLC returns to normal operation
@@ -300,6 +339,14 @@ elif tank_level < 0:
 ### Python Features
 
 **Imports:**
+
+`math`, `time`, and `random` are pre-loaded, so you can use them directly:
+```python
+noise = random.uniform(-1.0, 1.0)
+angle = math.sin(t)
+```
+Explicit imports still work if you prefer them (and are required for any other
+standard-library module):
 ```python
 import random
 import math
@@ -342,6 +389,34 @@ if state == 'idle' and start_button:
 elif state == 'filling' and tank_level > 90:
     state = 'full'
 ```
+
+### Stopping from a Script
+
+Call `stop("reason")` (or `stop_simulation()`) to end the simulation from inside a
+script — for example, to halt automatically once a test condition is met or an
+e-stop input is asserted:
+
+```python
+# Stop when the tank is full
+if tank_level >= 100:
+    stop("tank full")
+
+# Stop on a simulated e-stop (e.g. a toggle user input)
+if estop:
+    stop("E-stop asserted")
+```
+
+**What it does:** requests a graceful shutdown — the current loop iteration finishes
+and flushes its outputs, the simulation tags are written `False`, the reason is
+logged, and the UI returns to **Stopped (by script)** — exactly like clicking Stop.
+
+> **Do not use `exit()` or `quit()`.** They raise `SystemExit`, which kills the loop
+> thread but leaves the simulation tags **enabled on the PLC** and the UI still
+> showing "Running". Always use `stop()` instead.
+
+**Timing:** `stop()` takes effect at the **end of the current iteration**, not
+mid-script — any code after the `stop()` call in that same pass still runs, so the
+final output values are written cleanly.
 
 ### Common Patterns
 
@@ -463,9 +538,16 @@ else:
 [14:23:45] Module running (interval: 1.0s)
 ```
 
-**Script errors:**
+**Script errors** (runtime errors include the line number):
 ```
-[14:23:47] Script error in loop_script: NameError: name 'flow_rat' is not defined
+[14:23:47] Script error in loop_script (line 4): NameError: name 'flow_rat' is not defined
+```
+
+**Stopped from a script:**
+```
+[14:24:10] Stop requested by script: tank full
+[14:24:10] Disabled simulation for 4 tag(s)
+[14:24:10] Module stopped: Tank Fill Test
 ```
 
 **Write confirmations:**

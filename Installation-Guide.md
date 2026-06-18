@@ -223,14 +223,17 @@ python get-pip.py
 - Install "Desktop development with C++"
 - Restart and try installation again
 
-### "ImportError: No module named PyQt6"
+### "ImportError: No module named PyQt6" (or `PyQt6.Qsci` / `jedi`)
 
 **Problem:** Dependencies didn't install
 
 **Solution:**
 ```bash
-pip install PyQt6 pycomm3
+pip install PyQt6 PyQt6-QScintilla jedi pycomm3
 ```
+
+`PyQt6-QScintilla` powers the script editor and `jedi` provides hover help — both
+are required for the Simulation Modules tab.
 
 ### "Permission denied" errors
 

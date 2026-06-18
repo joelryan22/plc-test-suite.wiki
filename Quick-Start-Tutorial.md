@@ -298,6 +298,10 @@ elif tank_level < 0:
 - Adjusts `tank_level` up or down
 - Writes `tank_level` back to PLC
 
+**Editor tip:** As you type, the editor autocompletes your aliases (like `valve_cmd`
+and `tank_level`), flags syntax errors in the gutter, and shows help when you hover
+over a function. See [Script Editor](Simulation-Modules-Tab#script-editor).
+
 ### Save Module
 
 1. **Click "💾 Save Module"** (left panel)
@@ -445,6 +449,15 @@ Try adding:
   else:
       high_alarm = False
   ```
+
+- **Auto-stop when a condition is met:**
+  ```python
+  # Ends the simulation gracefully (disables sim tags, resets the UI)
+  if tank_level >= 100:
+      stop("tank full")
+  ```
+  Use `stop("reason")` rather than `exit()` — see
+  [Stopping from a Script](Simulation-Modules-Tab#stopping-from-a-script).
 
 ### Try Different Scenarios
 
